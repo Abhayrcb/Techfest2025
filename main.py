@@ -23,15 +23,12 @@ import sounddevice as sd
 DetectorFactory.seed = 0
 
 # ---------------- CONFIG ----------------
-API_KEY = "AIzaSyDUQ9u35i8I1STnGQQ8EaeOorE030TLK6k"
-# rahul ka api key
-# API_KEY = "AIzaSyBw6b3mJo_caJ3JT5fM9iKBgxwe19Mc-LY"
-# API_KEY="AIzaSyCkO0jCGh1mSOdXMxPPjFhAzVJbvDlhWl8"
+API_KEY = "Your_api_for_gemini 2.0 flash"
 
-# shovan ka api key
-# API_KEY =""
 
-if API_KEY == "YOUR_ACTUAL_GEMINI_API_KEY_HERE":
+
+
+if API_KEY != "api key for checking":
     print("WARNING: Please replace 'YOUR_ACTUAL_GEMINI_API_KEY_HERE' with your real API key.")
 
 MODEL = "gemini-2.5-flash"
@@ -55,9 +52,12 @@ tts_lock = threading.Lock()
 current_tts_task_id = 0 
 
 
-# ---------------- GPS Helper ----------------
+# ---------------- GPS Helper,it deals with only longitude and latitude ----------------
 def get_current_gps_location():
     """GPSD से वर्तमान latitude और longitude प्राप्त करता है।"""
+
+
+    # using the try catch because sometimes it returs a unexpected error
     try:
         # 1. GPSD से कनेक्ट करें (डिफ़ॉल्ट रूप से localhost:2947 पर)
         # Note: सुनिश्चित करें कि gpsd सर्विस आपके Pi पर चल रही है और GPS मॉड्यूल जुड़ा हुआ है।
@@ -106,6 +106,7 @@ def capture_single_rpicam_frame(output_path):
         return False
 
 # ---------------- helper: encode frame (unchanged) ----------------
+# base64 is basically image ko binary string me convert karta hai because https only text ko send and receive karta hai
 def encode_frame_to_base64_from_path(file_path, max_width=FRAME_MAX_WIDTH):
     frame = cv2.imread(file_path)  
     if frame is None:
@@ -124,6 +125,8 @@ def encode_frame_to_base64_from_path(file_path, max_width=FRAME_MAX_WIDTH):
     return base64.b64encode(buf.tobytes()).decode('utf-8')
 
 # ---------------- Gemini: smart PROMPT_TEMPLATE ----------------
+# ......prompt ko apne hisab se banaya ja sakta hai..............
+
 SMART_PROMPT_TEMPLATE = """
 Aapka sahayak ka naam **Avi** hai.
 Avi ek drishtheen (blind) user ke liye intelligent assistant hai. Aapko user ki **intent (इरादे)** ko pehchaan kar teen categories mein se ek ke anusaar **sahi jawab** dena hai.
@@ -313,10 +316,13 @@ def make_natural_hindi(parsed):
     return "मुझे परिणाम ठीक से नहीं मिला। कृपया दोबारा बोलें।"
 
 # ---------------- Edge TTS (async) (MODIFIED FOR RACE CONDITION) ----------------
+# using synchronization to handle race condition
 async def _edge_tts_save(text, voice, out_path):
     communicate = Communicate(text, voice=voice)
     await communicate.save(out_path)
 
+
+# it converts text to a natural hindi speech 
 def speak_natural(text):
     global mic_listening, current_tts_task_id
     
